@@ -164,14 +164,54 @@ section a{overflow-wrap:anywhere}
 #offline{display:none;font:500 12px/1 var(--mono);color:var(--muted);margin:0 0 10px}
 body.off #offline{display:block}
 </style>
-</head>
+<style>.ed-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.ed-bar .tbtn{height:36px;padding:0 14px}
+.ed-bar .ed-more{display:none;flex-wrap:wrap;gap:8px}
+body.editing .ed-bar .ed-more{display:flex}
+body.editing .ed-toggle{background:var(--ink);color:var(--on-accent);border-color:var(--ink)}
+.ed-stale{border:1px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.4;margin:0 0 12px}
+.ed-stale button{margin:8px 8px 0 0}
+.ed-secbtn{display:none;float:right;margin:-2px 0 6px 10px;height:32px;padding:0 12px}
+body.editing .ed-secbtn{display:inline-flex;align-items:center}
+.ed-mark{display:none;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:-6px 0 10px}
+body.editing .ed-mark{display:block}
+.ed-hidden{display:none}
+body.editing .ed-hidden{display:block;opacity:.5}
+body.editing .ed-hidden.proj{display:none}
+.lede-box{position:relative}
+.lede-box::after{content:"";display:block;clear:both}
+html.ed-open,html.ed-open body{overflow:hidden}
+.ed-sheet{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 40px) calc(env(safe-area-inset-left) + 16px)}
+.ed-in{max-width:680px;margin:0 auto}
+.ed-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;padding:8px 0 10px;border-bottom:1px solid var(--rule);margin:0 0 12px}
+.ed-head b{font:600 16px/1.2 var(--sans)}
+.ed-head .save{background:#fff;color:#000;border-color:#fff}
+.ed-lab{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.ed-in input[type=text],.ed-in input[type=date],.ed-in input[type=url],.ed-in select,.ed-in textarea{width:100%;font:16px/1.4 var(--sans);color:#fff;background:#000;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;-webkit-appearance:none;appearance:none}
+.ed-in textarea{min-height:90px;resize:vertical}
+.ed-tools{position:sticky;top:56px;z-index:1;display:flex;flex-wrap:wrap;gap:6px;background:#000;padding:8px 0}
+.ed-tools .tbtn{height:34px;padding:0 12px}
+.ed-area{min-height:200px;border:1px solid #fff;border-radius:14px;padding:12px 14px;outline:none;font-size:16px;line-height:1.5;-webkit-user-select:text;user-select:text}
+.ed-area:focus{box-shadow:0 0 0 2px #fff}
+.ed-area input{pointer-events:none}
+.ed-area ul.check label{cursor:text}
+.ed-area ul.check li{border-top:1px solid var(--rule)}
+.ed-lock{border:1px dashed var(--muted);border-radius:10px;padding:10px 12px;margin:8px 0;font:500 12px/1.4 var(--mono);color:var(--muted);-webkit-user-select:none;user-select:none}
+.ed-help{font-size:13px;line-height:1.45;color:var(--muted);margin:8px 0 0}
+.ed-foot{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
+.ed-cal{margin:6px 0 0}
+.ed-ev{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.ed-ev .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ed-ev .ed-lab{margin:8px 0 4px}
+.ed-ev .x{margin-top:10px}
+</style></head>
 <body>
 <div class="wrap">
 <p class="kicker">Omni, project tracker</p>
 <h1>Omni Project Progress Tracker</h1>
 <p class="updated">Tracker saved Nov 19, 2026, 6:24am</p>
 <p id="offline">Offline: showing the last copy saved on this phone</p>
-<p class="lede">A running record of Kobe's local AI video-editing and approval-first posting pipeline, including decisions, development progress and unresolved questions.</p>
+<div class="lede-box"><p class="lede">A running record of Kobe's local AI video-editing and approval-first posting pipeline, including decisions, development progress and unresolved questions.</p></div>
 <p class="notice"><b>Ticks save on this phone only.</b> A ticked To Do item moves to Completed, and Back to To Do there returns it. The times in Completed and anything you add there also save on this phone only. They don't change the tracker note or sync anywhere. When a step is really done, tell Sesame so it's logged in the tracker and shows up here after the next update.</p>
 <div class="meter" aria-live="polite"><div class="bar"><i id="meterbar"></i></div><span id="metertext"></span></div>
 <nav class="jump" aria-label="Tracker sections"><a class="map" href="./">3D Map</a><a href="#to-do">To Do</a><a href="#calendar">Calendar</a><a href="#completed">Completed</a><a href="#projects">Projects</a><a href="#progress-log">Log</a><a href="#project-direction">Direction</a><a href="#vision">Vision</a><a href="#research">Research</a><a href="#current-baseline">Baseline</a><a href="#open-items">Open Items</a></nav>
@@ -643,6 +683,238 @@ body.off #offline{display:block}
 </section>
 <p class="foot">Omni, a web app saved to your Home Screen. This copy is a snapshot of your tracker note.</p>
 </div>
+<script>(()=>{
+/* Omni editing. Every section, project, the intro and the calendar dates can be edited on the page.
+   Edits save on this device (localStorage 'omni-edits-v1'); Back up / Restore move them between devices,
+   and Copy or Download Markdown gives a version of the whole tracker that can update the source note.
+   This script runs before the page's other scripts, so ticks, calendars and projects see the edited page. */
+const EK='omni-edits-v1',MK='omni-map-edits-v1';
+const rd=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}};
+let E=rd(EK,{});if(!E||typeof E!=='object'||Array.isArray(E))E={};
+E.regions=E.regions||{};E.titles=E.titles||{};E.hidden=E.hidden||{};E.extra=Array.isArray(E.extra)?E.extra:[];E.projects=Array.isArray(E.projects)?E.projects:[];E.tiles=E.tiles||{};
+const save=()=>{E.at=new Date().toISOString();try{localStorage.setItem(EK,JSON.stringify(E));return true}catch(e){alert('This device could not save the edit: '+e.message);return false}};
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const uid=p=>(p||'u')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mk=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const btn=(txt,c)=>{const b=mk('button','tbtn'+(c?' '+c:''),txt);b.type='button';return b};
+const wrap=document.querySelector('.wrap');if(!wrap)return;
+const nav=document.querySelector('nav.jump');
+const foot=wrap.querySelector('.foot');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const KINDS=['Show','Due','Prep','Hotel','Event','Other'];
+
+/* ---------- regions: the parts of the page that can be edited ---------- */
+const R={};   // id -> {id,el,label,locks:{key:el},base,kind}
+const LOCK_LABEL={cal:'Calendar dates: edit them in the list below this box',donecal:'Completed calendar: add entries with its own form on the page',folders:'Project folders: open a project and tap Edit to change it',tools:'Clear ticks button',meter:'Progress bar',top:'Back button',ptitle:'Project name: change it in the field above'};
+const lockKey=(c,i)=>{if(c.matches('.proj'))return 'proj:'+c.id;if(c.matches('.cal'))return 'cal';if(c.matches('.donecal'))return 'donecal';if(c.matches('.folders'))return 'folders';if(c.matches('.tools'))return 'tools';if(c.matches('.proj-meter'))return 'meter';if(c.matches('.proj-top'))return 'top';if(c.matches('.proj-title'))return 'ptitle';return null};
+const serial=(el,skip)=>{const locks={};let out='';[...el.children].forEach((c,i)=>{if(skip&&skip(c))return;const k=lockKey(c,i);if(k){locks[k]=c;out+='<div data-lock="'+k+'"></div>'}else out+=c.outerHTML});return {html:out,locks}};
+const UI=c=>c.classList.contains('ed-secbtn')||c.classList.contains('ed-mark');
+const reg=(id,el,label,kind,skip)=>{skip=skip||UI;const s=serial(el,skip);R[id]={id,el,label,kind,skip,locks:s.locks,base:hash(s.html),orig:s.html};return R[id]};
+
+// intro
+const lede=wrap.querySelector('.lede-box');if(lede)reg('lede',lede,'Intro','lede');
+// sections and projects
+const isH2=c=>c.tagName==='H2'||c.classList.contains('ed-secbtn')||c.classList.contains('ed-mark');
+const secs=()=>[...wrap.querySelectorAll(':scope > section')];
+
+/* extra sections and projects the user added */
+E.extra.forEach(x=>{const s=mk('section');s.id=x.id;s.dataset.extra='1';s.innerHTML='<h2></h2>'+(x.html||'<p></p>');s.querySelector('h2').textContent=x.title||'New section';wrap.insertBefore(s,foot);if(nav){const a=mk('a',null,x.title||'New section');a.href='#'+x.id;nav.append(a)}});
+const psec=document.getElementById('projects');
+if(psec){const folders=psec.querySelector('.folders');
+ E.projects.forEach(p=>{if(document.getElementById(p.id))return;
+  const tile=mk('a','folder');tile.href='#'+p.id;tile.innerHTML='<span class="f-main"><b></b><small></small></span>';tile.querySelector('b').textContent=p.name;tile.querySelector('small').textContent=p.summary||'';if(folders)folders.append(tile);
+  const v=mk('div','proj');v.id=p.id;v.dataset.extra='1';v.innerHTML='<div class="proj-top"><a class="proj-back" href="#projects">&#8249; All projects</a><span class="kicker">Project folder</span></div><h3 class="proj-title"></h3><p>Write about this project here.</p><h4>To do</h4><ul class="check"><li><label><input type="checkbox" data-id="'+uid('t')+'"><span>First step</span></label></li></ul><div class="tools"><button type="button" class="tbtn reset">Clear ticks</button></div>';v.querySelector('h3').textContent=p.name;psec.append(v)})}
+
+secs().forEach(s=>{if(!s.id)return;reg('sec:'+s.id,s,s.querySelector('h2')?s.querySelector('h2').textContent:s.id,'section',isH2)});
+[...document.querySelectorAll('section .proj')].forEach(p=>reg('proj:'+p.id,p,(p.querySelector('.proj-title')||{}).textContent||p.id,'project'));
+
+/* ---------- apply saved edits ---------- */
+const stale=[];
+const applyHTML=(r,html)=>{const t=document.createElement('template');t.innerHTML=html;clean(t.content);
+ t.content.querySelectorAll('[data-lock]').forEach(ph=>{const k=ph.dataset.lock;const el=r.locks[k];if(el){ph.replaceWith(el);el.dataset.used='1'}else ph.remove()});
+ // anything the build added since (a new project, a new lock) is kept at the end
+ Object.values(r.locks).forEach(el=>{if(!el.dataset.used)t.content.append(el);delete el.dataset.used});
+ [...r.el.children].forEach(c=>{if(!(r.skip&&r.skip(c)))c.remove()});r.el.append(t.content)};
+Object.values(R).forEach(r=>{const o=E.regions[r.id];if(o&&typeof o.html==='string'){applyHTML(r,o.html);if(o.base&&o.base!==r.base&&!o.ok)stale.push(r)}});
+// section titles
+secs().forEach(s=>{const t=E.titles['sec:'+s.id];if(t){const h=s.querySelector('h2');if(h)h.textContent=t;if(nav){const a=nav.querySelector('a[href="#'+s.id+'"]');if(a)a.textContent=t}}});
+// project names and tile descriptions
+Object.entries(E.tiles).forEach(([id,o])=>{const v=document.getElementById(id);if(!v)return;const tile=document.querySelector('.folders a[href="#'+id+'"]');
+ if(o.name){const h=v.querySelector('.proj-title');if(h)h.textContent=o.name;if(tile){const b=tile.querySelector('b');if(b)b.textContent=o.name}}
+ if(o.summary!=null&&tile){const sm=tile.querySelector('small');if(sm)sm.textContent=o.summary}});
+// hidden sections
+Object.keys(E.hidden).forEach(id=>{const s=document.getElementById(id);if(s)s.classList.add('ed-hidden');if(nav){const a=nav.querySelector('a[href="#'+id+'"]');if(a)a.hidden=true}});
+
+Object.values(R).forEach(r=>{r.cur=serial(r.el,r.skip).html});
+/* calendar dates */
+const calBox=document.querySelector('.cal');
+const readCal=()=>calBox?[...calBox.querySelectorAll('.cal-item[data-date]')].map(a=>({date:a.dataset.date,short:a.dataset.short||'',kind:a.dataset.kind||'Show',title:(a.querySelector('.cal-what b')||{}).textContent||'',detail:(a.querySelector('.cal-what small')||{}).textContent||'',href:a.getAttribute('href')||''})):[];
+const origCal=readCal();const calBase=hash(JSON.stringify(origCal));
+const drawCal=list=>{if(!calBox)return;calBox.replaceChildren();let last='';
+ list.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(e=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date))return;const [y,m,d]=e.date.split('-').map(Number);const mon=MON[m-1]+' '+y;
+  if(mon!==last){calBox.append(mk('p','cal-month',mon));last=mon}
+  const a=mk('a','cal-item');a.dataset.date=e.date;a.dataset.short=e.short||e.title.slice(0,18);a.dataset.kind=e.kind||'Show';a.href=e.href||'#calendar';
+  a.innerHTML='<span class="cal-date"><b>'+d+'</b><small>'+DOW[new Date(y,m-1,d).getDay()]+'</small></span><span class="cal-what"><b>'+esc(e.title)+'</b>'+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</span>';calBox.append(a)})};
+if(E.cal&&Array.isArray(E.cal.events)){drawCal(E.cal.events);if(E.cal.base!==calBase&&!E.cal.ok)stale.push({id:'cal',label:'Calendar dates'})}
+
+/* ---------- page controls ---------- */
+const bar=mk('div','ed-bar');
+const tog=btn('Edit','ed-toggle');tog.setAttribute('aria-pressed','false');
+const more=mk('div','ed-more');
+const bAdd=btn('Add section'),bCopy=btn('Copy as Markdown'),bDl=btn('Download Markdown'),bBack=btn('Back up edits'),bRest=btn('Restore backup'),bReset=btn('Undo all my edits');
+more.append(bAdd,bCopy,bDl,bBack,bRest,bReset);bar.append(tog,more);
+const meter=wrap.querySelector('.meter');(meter||nav).before(bar);
+const setEditing=on=>{document.body.classList.toggle('editing',on);tog.textContent=on?'Done editing':'Edit';tog.setAttribute('aria-pressed',on?'true':'false');try{sessionStorage.setItem('omni-editing',on?'1':'')}catch(e){}};
+tog.onclick=()=>setEditing(!document.body.classList.contains('editing'));
+if(sessionStorage.getItem('omni-editing'))setEditing(true);
+
+if(stale.length){const n=mk('div','ed-stale');n.innerHTML='<b>Newer tracker updates.</b> These parts changed in a newer update after you edited them on this device, so you are seeing your version: '+stale.map(r=>esc(r.label)).join(', ')+'. ';
+ const keep=btn('Keep my versions'),take=btn('Use the updated versions');
+ keep.onclick=()=>{stale.forEach(r=>{if(r.id==='cal'){E.cal.ok=1;E.cal.base=calBase}else if(E.regions[r.id]){E.regions[r.id].ok=1;E.regions[r.id].base=r.base}});if(save())n.remove()};
+ take.onclick=()=>{if(!confirm('Replace your edits in these parts with the updated versions?'))return;stale.forEach(r=>{if(r.id==='cal')delete E.cal;else delete E.regions[r.id]});if(save())location.reload()};
+ n.append(mk('br'),keep,take);bar.after(n)}
+
+/* edit buttons on every region */
+const edited=id=>!!E.regions[id]||(id.startsWith('sec:')&&!!E.titles[id])||(id==='sec:calendar'&&!!E.cal)||(id.startsWith('proj:')&&!!E.tiles[id.slice(5)]);
+Object.values(R).forEach(r=>{const b=btn('Edit','ed-secbtn');b.setAttribute('aria-label','Edit '+r.label);b.onclick=()=>openEditor(r);
+ if(r.kind==='section'){const h=r.el.querySelector('h2');h.before(b);if(edited(r.id)||r.el.dataset.extra){const m=mk('p','ed-mark',r.el.dataset.extra?'Added on this device':'Edited on this device');h.after(m)}
+  if(E.hidden[r.el.id]){const m=mk('p','ed-mark','Hidden. Edit it to show it again');h.after(m)}}
+ else if(r.kind==='project'){const top=r.el.querySelector('.proj-top');(top||r.el.firstChild).after(b);if(edited(r.id)||r.el.dataset.extra){const m=mk('p','ed-mark',r.el.dataset.extra?'Added on this device':'Edited on this device');b.after(m)}}
+ else {r.el.prepend(b)}});
+
+/* ---------- the editor ---------- */
+let range=null;
+const blockOf=(area,n)=>{while(n&&n.parentNode!==area)n=n.parentNode;return n&&n.parentNode===area?n:null};
+const taskLi=()=>{const li=mk('li');li.innerHTML='<label><input type="checkbox" data-id="'+uid('t')+'"><span>New task</span></label>';return li};
+const selectText=el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);range=r};
+function clean(root){
+ root.querySelectorAll('script,style,iframe,object,embed,link,meta,form,textarea,select').forEach(e=>e.remove());
+ root.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{const n=a.name.toLowerCase();if(n.startsWith('on')||n==='style'||n==='contenteditable'||n==='spellcheck'||n==='hidden'||n==='checked')e.removeAttribute(a.name);if((n==='href'||n==='src')&&/^\s*(javascript|data|vbscript):/i.test(a.value))e.removeAttribute(a.name)});
+  if(e.tagName==='A'&&/^https?:/i.test(e.getAttribute('href')||'')){e.target='_blank';e.rel='noopener'}
+  if(e.tagName==='FONT'){e.replaceWith(...e.childNodes)}});
+ root.querySelectorAll('input:not([type=checkbox])').forEach(e=>e.remove());
+ // to-do lists: every item keeps one checkbox with its own id
+ const seen=new Set();
+ root.querySelectorAll('ul.check').forEach(ul=>{[...ul.children].forEach(li=>{if(li.tagName!=='LI'){li.remove();return}
+  if(!li.textContent.trim()){li.remove();return}
+  let lab=li.querySelector(':scope > label');let box=li.querySelector('input[type=checkbox]');
+  if(!lab||!box){const txt=li.innerHTML.replace(/<input[^>]*>/g,'');li.innerHTML='<label><input type="checkbox"><span>'+txt+'</span></label>';box=li.querySelector('input');lab=li.querySelector('label')}
+  if(!box.dataset.id||seen.has(box.dataset.id))box.dataset.id=uid('t');seen.add(box.dataset.id)});if(!ul.children.length)ul.remove()});
+ root.querySelectorAll('p,h3,h4').forEach(e=>{if(!e.textContent.trim()&&!e.querySelector('img,[data-lock]'))e.remove()});
+ return root}
+
+function openEditor(r){
+ const sheet=mk('div','ed-sheet');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');const inn=mk('div','ed-in');sheet.append(inn);
+ const head=mk('div','ed-head');const cancel=btn('Cancel'),saveB=btn('Save','save');head.append(cancel,mk('b',null,'Edit '+(r.kind==='lede'?'intro':r.kind)),saveB);inn.append(head);
+ let titleIn=null,sumIn=null;
+ if(r.kind==='section'||r.kind==='project'){inn.append(mk('label','ed-lab',r.kind==='project'?'Project name':'Section name'));titleIn=mk('input');titleIn.type='text';
+  titleIn.value=r.kind==='section'?(r.el.querySelector('h2')||{}).textContent||'':(r.el.querySelector('.proj-title')||{}).textContent||'';inn.append(titleIn)}
+ if(r.kind==='project'){const tile=document.querySelector('.folders a[href="#'+r.el.id+'"] small');inn.append(mk('label','ed-lab','Short description on the folder'));sumIn=mk('input');sumIn.type='text';sumIn.value=tile?tile.textContent:'';inn.append(sumIn)}
+ inn.append(mk('label','ed-lab','Content'));
+ const tools=mk('div','ed-tools');const T={task:btn('+ Task'),h:btn('+ Heading'),p:btn('+ Text'),li:btn('+ Bullet'),b:btn('Bold'),a:btn('Link'),del:btn('Remove line')};Object.values(T).forEach(b=>tools.append(b));inn.append(tools);
+ const area=mk('div','ed-area');area.contentEditable='true';area.spellcheck=true;
+ const cur=r.cur;area.innerHTML=cur;
+ area.querySelectorAll('[data-lock]').forEach(ph=>{ph.className='ed-lock';ph.contentEditable='false';ph.textContent=LOCK_LABEL[ph.dataset.lock]||(ph.dataset.lock.startsWith('proj:')?'Project: '+((document.getElementById(ph.dataset.lock.slice(5))||{}).querySelector?(document.getElementById(ph.dataset.lock.slice(5)).querySelector('.proj-title')||{}).textContent:''):'Kept as is')});
+ inn.append(area);
+ inn.append(mk('p','ed-help','Tap any text to change it. + Task adds a to-do line under the line you are on. Return in a to-do adds the next one; deleting all of its words removes it. Boxes in dashed lines stay as they are.'));
+ // calendar dates
+ let calList=null;
+ if(r.id==='sec:calendar'&&calBox){inn.append(mk('label','ed-lab','Calendar dates'));calList=mk('div','ed-cal');inn.append(calList);
+  const evs=(E.cal&&Array.isArray(E.cal.events)?E.cal.events:readCal()).map(e=>Object.assign({},e));
+  const row=e=>{const w=mk('div','ed-ev');w.innerHTML='<div class="row"><div><label class="ed-lab">Date</label><input type="date" class="d"></div><div><label class="ed-lab">Kind</label><select class="k"></select></div></div><label class="ed-lab">Title</label><input type="text" class="t"><label class="ed-lab">Short name in the grid</label><input type="text" class="s"><label class="ed-lab">Detail</label><input type="text" class="de">';
+   const k=w.querySelector('.k');const kinds=KINDS.includes(e.kind)?KINDS:KINDS.concat([e.kind]);kinds.forEach(x=>{const o=mk('option',null,x);k.append(o)});
+   w.querySelector('.d').value=e.date||'';k.value=e.kind||'Show';w.querySelector('.t').value=e.title||'';w.querySelector('.s').value=e.short||'';w.querySelector('.de').value=e.detail||'';w._href=e.href||'';
+   const x=btn('Remove this date','x');x.onclick=()=>w.remove();w.append(x);return w};
+  evs.forEach(e=>calList.append(row(e)));const addD=btn('+ Add a date');addD.onclick=()=>{const t=new Date();const w=row({date:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),kind:'Event',title:'',short:'',detail:'',href:'#calendar'});calList.append(w);w.querySelector('.t').focus()};inn.append(addD)}
+ const footB=mk('div','ed-foot');
+ if(r.kind==='section'){const hid=!!E.hidden[r.el.id];const h=btn(hid?'Show this section':'Hide this section');h.onclick=()=>{if(hid)delete E.hidden[r.el.id];else E.hidden[r.el.id]=1;done()};footB.append(h)}
+ if(r.el.dataset.extra){const d=btn(r.kind==='project'?'Delete this project':'Delete this section');d.onclick=()=>{if(!confirm('Delete it from this device?'))return;if(r.kind==='project'){E.projects=E.projects.filter(p=>p.id!==r.el.id);delete E.tiles[r.el.id]}else E.extra=E.extra.filter(x=>x.id!==r.el.id);delete E.regions[r.id];done('projects')};footB.append(d)}
+ else if(edited(r.id)){const o=btn('Go back to the original');o.onclick=()=>{if(!confirm('Drop your edits here and show the original?'))return;delete E.regions[r.id];if(r.kind==='section')delete E.titles[r.id];if(r.kind==='project')delete E.tiles[r.el.id];if(r.id==='sec:calendar')delete E.cal;done()};footB.append(o)}
+ if(r.id==='sec:projects'){const np=btn('+ Add a project');np.onclick=()=>{const name=prompt('Project name');if(!name||!name.trim())return;const id='project-my-'+uid('');E.projects.push({id,name:name.trim(),summary:''});if(save()){close();try{sessionStorage.setItem('omni-goto',id)}catch(e){}location.hash=id;location.reload()}};footB.append(np)}
+ if(footB.children.length)inn.append(footB);
+ // keep the caret when a tool button is tapped
+ const keep=()=>{const s=getSelection();if(s.rangeCount&&area.contains(s.getRangeAt(0).startContainer))range=s.getRangeAt(0).cloneRange()};
+ document.addEventListener('selectionchange',keep);
+ const restore=()=>{area.focus();if(range){const s=getSelection();s.removeAllRanges();s.addRange(range)}};
+ tools.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
+ const here=()=>range?range.startContainer:null;
+ const insertAfterBlock=node=>{const b=blockOf(area,here());if(b)b.after(node);else area.append(node);return node};
+ T.task.onclick=()=>{restore();const n=here();const li=n&&(n.nodeType===1?n:n.parentElement).closest('li');let t=taskLi();
+  if(li&&area.contains(li)&&li.parentElement.matches('ul.check'))li.after(t);else{const b=blockOf(area,n);if(b&&b.matches&&b.matches('ul.check'))b.append(t);else{const ul=mk('ul','check');ul.append(t);insertAfterBlock(ul)}}selectText(t.querySelector('span'))};
+ T.h.onclick=()=>{restore();const h=insertAfterBlock(mk('h3',null,'New heading'));selectText(h)};
+ T.p.onclick=()=>{restore();const p=insertAfterBlock(mk('p',null,'New text'));selectText(p)};
+ T.li.onclick=()=>{restore();const n=here();const li=n&&(n.nodeType===1?n:n.parentElement).closest('li');const x=mk('li',null,'New point');
+  if(li&&area.contains(li)&&!li.parentElement.matches('ul.check'))li.after(x);else{const ul=mk('ul');ul.append(x);insertAfterBlock(ul)}selectText(x)};
+ T.b.onclick=()=>{restore();document.execCommand('bold')};
+ T.a.onclick=()=>{restore();const saved=range;const u=prompt('Link address (https://...)','https://');if(!u||!/^(https?:\/\/|#|mailto:)/i.test(u.trim()))return;range=saved;restore();
+  if(range&&!range.collapsed)document.execCommand('createLink',false,u.trim());else{const a=mk('a',null,u.trim());a.href=u.trim();if(range){range.insertNode(a)}else area.append(a)}};
+ T.del.onclick=()=>{restore();const n=here();if(!n)return;const el=n.nodeType===1?n:n.parentElement;const li=el.closest('li');const tgt=li&&area.contains(li)?li:blockOf(area,n);if(!tgt||tgt.classList&&tgt.classList.contains('ed-lock'))return;const ul=tgt.parentElement;tgt.remove();if(ul&&ul!==area&&ul.tagName==='UL'&&!ul.children.length)ul.remove();range=null};
+ area.addEventListener('click',e=>{if(e.target.closest('label'))e.preventDefault()});
+ area.addEventListener('keydown',e=>{const s=getSelection();if(!s.rangeCount)return;const n=s.getRangeAt(0).startContainer;const el=n.nodeType===1?n:n.parentElement;const li=el&&el.closest('ul.check > li');if(!li||!area.contains(li))return;
+  if(e.key==='Enter'){e.preventDefault();const t=taskLi();li.after(t);t.querySelector('span').textContent='';const sp=t.querySelector('span');sp.append(document.createTextNode(''));const r2=document.createRange();r2.setStart(sp,0);r2.collapse(true);s.removeAllRanges();s.addRange(r2);sp.textContent='\u200b';r2.setStart(sp.firstChild,1);s.removeAllRanges();s.addRange(r2)}
+  else if(e.key==='Backspace'&&!li.textContent.replace(/\u200b/g,'').trim()){e.preventDefault();const prev=li.previousElementSibling;const ul=li.parentElement;li.remove();if(!ul.children.length)ul.remove();if(prev){const sp=prev.querySelector('span')||prev;const r2=document.createRange();r2.selectNodeContents(sp);r2.collapse(false);s.removeAllRanges();s.addRange(r2)}}});
+ area.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData);if(!t)return;e.preventDefault();const txt=t.getData('text/plain');document.execCommand('insertText',false,txt)});
+ const close=()=>{document.removeEventListener('selectionchange',keep);sheet.remove();document.documentElement.classList.remove('ed-open')};
+ const done=(goto)=>{if(!save())return;close();try{sessionStorage.setItem('omni-goto',goto||(r.kind==='project'?r.el.id:r.kind==='lede'?'':r.el.id));sessionStorage.setItem('omni-editing','1')}catch(e){}location.reload()};
+ cancel.onclick=()=>{if(area.innerHTML!==cur&&!confirm('Leave without saving your changes?'))return;close()};
+ saveB.onclick=()=>{
+  const copy=area.cloneNode(true);copy.querySelectorAll('.ed-lock').forEach(ph=>{const d=document.createElement('div');d.dataset.lock=ph.dataset.lock;ph.replaceWith(d)});
+  copy.innerHTML=copy.innerHTML.replace(/\u200b/g,'');clean(copy);const html=copy.innerHTML;
+  if(r.el.dataset.extra&&r.kind==='section'){const x=E.extra.find(z=>z.id===r.el.id);if(x){x.html=html;x.title=(titleIn.value||'').trim()||'New section'}}
+  else if(html!==r.orig||E.regions[r.id])E.regions[r.id]={html,base:r.base,at:new Date().toISOString()};
+  if(r.kind==='section'&&!r.el.dataset.extra){const t=(titleIn.value||'').trim();const orig=(R[r.id].label||'').trim();if(t&&t!==orig)E.titles[r.id]=t;else delete E.titles[r.id]}
+  if(r.kind==='project'){const id=r.el.id;const nm=(titleIn.value||'').trim(),sm=(sumIn.value||'').trim();if(r.el.dataset.extra){const p=E.projects.find(z=>z.id===id);if(p){p.name=nm||p.name;p.summary=sm}}E.tiles[id]={name:nm,summary:sm}}
+  if(calList){const evs=[...calList.querySelectorAll('.ed-ev')].map(w=>({date:w.querySelector('.d').value,kind:w.querySelector('.k').value,title:w.querySelector('.t').value.trim(),short:w.querySelector('.s').value.trim(),detail:w.querySelector('.de').value.trim(),href:w._href||'#calendar'})).filter(e=>e.date&&e.title);
+   if(JSON.stringify(evs)!==JSON.stringify(origCal)||E.cal)E.cal={events:evs,base:calBase}}
+  done()};
+ document.documentElement.classList.add('ed-open');document.body.append(sheet);if(titleIn)titleIn.focus();else area.focus();
+}
+
+/* ---------- add a section ---------- */
+bAdd.onclick=()=>{const t=prompt('Name of the new section');if(!t||!t.trim())return;const id='my-'+uid('');E.extra.push({id,title:t.trim(),html:'<p>Write here.</p><ul class="check"><li><label><input type="checkbox" data-id="'+uid('t')+'"><span>First task</span></label></li></ul>'});if(save()){try{sessionStorage.setItem('omni-goto',id);sessionStorage.setItem('omni-editing','1')}catch(e){}location.reload()}};
+
+/* ---------- Markdown of the whole tracker ---------- */
+const inl=n=>{let o='';n.childNodes.forEach(c=>{if(c.nodeType===3){o+=c.textContent.replace(/\u200b/g,'');return}if(c.nodeType!==1)return;const t=c.tagName;
+ if(t==='STRONG'||t==='B'){const s=inl(c).trim();o+=s?'**'+s+'**':''}else if(t==='EM'||t==='I'){const s=inl(c).trim();o+=s?'*'+s+'*':''}else if(t==='CODE'){o+='`'+c.textContent+'`'}
+ else if(t==='A'){o+='['+inl(c).trim()+']('+(c.getAttribute('href')||'')+')'}else if(t==='BR'){o+='  \n'}else if(t==='INPUT'||t==='BUTTON'){}else o+=inl(c)});return o};
+const SKIP='.tools,.calgrid,.cg-empty,.todo-empty,.anchor,.ed-secbtn,.ed-mark,button,script,style,.folders,.proj-top,.proj-meter,.proj-title,.dn-legend,.dn-add,.dn-hint,.dn-listhead,.dn-list,.dn-undated';
+const list=(ul,depth,ordered)=>{const pad='  '.repeat(depth);let o='',i=0;[...ul.children].forEach(li=>{if(li.tagName!=='LI')return;i++;const box=li.querySelector(':scope > label > input[type=checkbox]');
+  const lab=li.querySelector(':scope > label > span');let txt=box?inl(lab||li).trim():'';
+  if(!box){const c=li.cloneNode(true);c.querySelectorAll('ul,ol').forEach(x=>x.remove());txt=inl(c).trim()}
+  o+=pad+(ordered?i+'. ':'- ')+(box?(box.checked?'[x] ':'[ ] '):'')+txt+'\n';li.querySelectorAll(':scope > ul, :scope > ol').forEach(s=>{o+=list(s,depth+1,s.tagName==='OL')})});return o};
+const blocks=el=>{let o='';[...el.children].forEach(c=>{if(c.matches(SKIP))return;const t=c.tagName;if(t==='H2'&&el.tagName==='SECTION')return;
+ if(c.matches('.cal')){[...c.querySelectorAll('.cal-item[data-date]')].forEach(a=>{o+='- '+a.dataset.date+' | '+(a.dataset.kind||'')+' | '+((a.querySelector('.cal-what b')||{}).textContent||'')+((a.querySelector('.cal-what small')||{}).textContent?' | '+a.querySelector('.cal-what small').textContent:'')+'\n'});o+='\n';return}
+ if(c.matches('.donecal')){[...c.querySelectorAll('.dn-src')].forEach(s=>{if(s.dataset.task)return;const b=s.querySelector('b'),sm=s.querySelector('small');o+='- '+s.dataset.date+' '+(s.dataset.time||'time unknown')+' | '+s.dataset.kind+' | '+(b?inl(b).trim():'')+(sm?' | '+inl(sm).trim():'')+'\n'});o+='\n';return}
+ if(c.matches('.proj')){if(c.classList.contains('ed-hidden'))return;o+='### '+((c.querySelector('.proj-title')||{}).textContent||'Project')+'\n\n';const meterTxt=(c.querySelector('.proj-meter span')||{}).textContent;if(meterTxt)o+='**Estimated progress:** '+meterTxt.replace(/\s*estimated/,'')+'\n\n';o+=blocks(c);return}
+ if(/^H[1-6]$/.test(t)){const lv=Math.max(3,+t[1]);o+='#'.repeat(lv)+' '+inl(c).trim()+'\n\n'}
+ else if(t==='P'){const s=inl(c).trim();if(s)o+=s+'\n\n'}
+ else if(t==='UL'||t==='OL'){o+=list(c,0,t==='OL')+'\n'}
+ else if(t==='BLOCKQUOTE'){o+=inl(c).trim().split('\n').map(l=>'> '+l).join('\n')+'\n\n'}
+ else if(t==='TABLE'){[...c.rows].forEach((r2,i)=>{o+='| '+[...r2.cells].map(x=>inl(x).trim()).join(' | ')+' |\n';if(i===0)o+='|'+[...r2.cells].map(()=>' --- |').join('')+'\n'});o+='\n'}
+ else if(t==='DIV'||t==='SECTION'||t==='ASIDE'){o+=blocks(c)}
+ else{const s=inl(c).trim();if(s)o+=s+'\n\n'}});return o};
+const toMarkdown=()=>{let o='# '+((wrap.querySelector('h1')||{}).textContent||'Omni')+'\n\n';const l=wrap.querySelector('.lede-box');if(l)o+=blocks(l);
+ secs().forEach(s=>{if(s.classList.contains('ed-hidden'))return;o+='## '+((s.querySelector('h2')||{}).textContent||s.id)+'\n\n'+blocks(s)});
+ const now=new Date();o+='\n_Exported from Omni on '+now.toLocaleString()+'. Ticks show what is ticked on this device._\n';return o.replace(/\n{3,}/g,'\n\n')};
+window.omniMarkdown=toMarkdown;
+const stamp=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const download=(name,text,type)=>{const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=mk('a');a.href=u;a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)};
+bCopy.onclick=async()=>{const md=toMarkdown();try{await navigator.clipboard.writeText(md);bCopy.textContent='Copied';setTimeout(()=>bCopy.textContent='Copy as Markdown',2000)}catch(e){download('omni-tracker-'+stamp()+'.md',md,'text/markdown')}};
+bDl.onclick=()=>download('omni-tracker-'+stamp()+'.md',toMarkdown(),'text/markdown');
+const KEYS=[EK,MK,'omni-ticks-v1','omni-done-times-v1','omni-entries-v1','omni-reopened-v1'];
+bBack.onclick=()=>{const data={app:'omni',version:1,exported:new Date().toISOString(),data:{}};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data.data[k]=v});download('omni-backup-'+stamp()+'.json',JSON.stringify(data,null,1),'application/json')};
+bRest.onclick=()=>{const f=mk('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const file=f.files[0];if(!file)return;file.text().then(t=>{let j;try{j=JSON.parse(t)}catch(e){alert('That file is not an Omni backup.');return}
+  if(!j||j.app!=='omni'||!j.data||typeof j.data!=='object'){alert('That file is not an Omni backup.');return}
+  if(!confirm('Replace the edits, ticks and entries on this device with the ones in this backup from '+(j.exported||'an unknown date')+'?'))return;
+  KEYS.forEach(k=>{if(typeof j.data[k]==='string'){try{JSON.parse(j.data[k]);localStorage.setItem(k,j.data[k])}catch(e){}}});location.reload()})};f.click()};
+bReset.onclick=()=>{if(!confirm('Undo every edit made on this device, including added sections, projects, dates and map notes? Ticks stay.'))return;localStorage.removeItem(EK);localStorage.removeItem(MK);location.reload()};
+
+/* back to where the edit was */
+const g=sessionStorage.getItem('omni-goto');if(g!==null){sessionStorage.removeItem('omni-goto');if(g)addEventListener('load',()=>{const el=document.getElementById(g);if(el&&!el.classList.contains('proj'))el.scrollIntoView({block:'start'})})}
+})();
+</script>
 <script>
 (()=>{
 const K='omni-ticks-v1';
@@ -830,6 +1102,6 @@ const sync=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(
 addEventListener('hashchange',sync);sync();
 })();
 </script>
-<script>window.OMNI_BUILD='790db1ddd6';(()=>{const V=window.OMNI_BUILD;let reg=null,busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{if(reg&&reg.waiting)reg.waiting.postMessage('skipWaiting');const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==V){const k='omni-reloaded-'+j.version;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text()).catch(()=>{});location.reload();return}}catch(e){}finally{busy=false}};if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check())})}else{addEventListener('load',check)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);})();</script>
+<script>window.OMNI_BUILD='9713a22424';(()=>{const V=window.OMNI_BUILD;let reg=null,busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{if(reg&&reg.waiting)reg.waiting.postMessage('skipWaiting');const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==V){const k='omni-reloaded-'+j.version;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text()).catch(()=>{});location.reload();return}}catch(e){}finally{busy=false}};if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check())})}else{addEventListener('load',check)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);})();</script>
 </body>
 </html>
