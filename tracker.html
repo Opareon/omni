@@ -710,7 +710,7 @@ const R={};   // id -> {id,el,label,locks:{key:el},base,kind}
 const LOCK_LABEL={cal:'Calendar dates: edit them in the list below this box',donecal:'Completed calendar: add entries with its own form on the page',folders:'Project folders: open a project and tap Edit to change it',tools:'Clear ticks button',meter:'Progress bar',top:'Back button',ptitle:'Project name: change it in the field above'};
 const lockKey=(c,i)=>{if(c.matches('.proj'))return 'proj:'+c.id;if(c.matches('.cal'))return 'cal';if(c.matches('.donecal'))return 'donecal';if(c.matches('.folders'))return 'folders';if(c.matches('.tools'))return 'tools';if(c.matches('.proj-meter'))return 'meter';if(c.matches('.proj-top'))return 'top';if(c.matches('.proj-title'))return 'ptitle';return null};
 const serial=(el,skip)=>{const locks={};let out='';[...el.children].forEach((c,i)=>{if(skip&&skip(c))return;const k=lockKey(c,i);if(k){locks[k]=c;out+='<div data-lock="'+k+'"></div>'}else out+=c.outerHTML});return {html:out,locks}};
-const UI=c=>c.classList.contains('ed-secbtn')||c.classList.contains('ed-mark');
+const UI=c=>c.classList.contains('ed-secbtn')||c.classList.contains('ed-mark')||c.classList.contains('todo-quick');
 const reg=(id,el,label,kind,skip)=>{skip=skip||UI;const s=serial(el,skip);R[id]={id,el,label,kind,skip,locks:s.locks,base:hash(s.html),orig:s.html};return R[id]};
 
 // intro
@@ -879,7 +879,7 @@ bAdd.onclick=()=>{const t=prompt('Name of the new section');if(!t||!t.trim())ret
 const inl=n=>{let o='';n.childNodes.forEach(c=>{if(c.nodeType===3){o+=c.textContent.replace(/\u200b/g,'');return}if(c.nodeType!==1)return;const t=c.tagName;
  if(t==='STRONG'||t==='B'){const s=inl(c).trim();o+=s?'**'+s+'**':''}else if(t==='EM'||t==='I'){const s=inl(c).trim();o+=s?'*'+s+'*':''}else if(t==='CODE'){o+='`'+c.textContent+'`'}
  else if(t==='A'){o+='['+inl(c).trim()+']('+(c.getAttribute('href')||'')+')'}else if(t==='BR'){o+='  \n'}else if(t==='INPUT'||t==='BUTTON'){}else o+=inl(c)});return o};
-const SKIP='.tools,.calgrid,.cg-empty,.todo-empty,.anchor,.ed-secbtn,.ed-mark,button,script,style,.folders,.proj-top,.proj-meter,.proj-title,.dn-legend,.dn-add,.dn-hint,.dn-listhead,.dn-list,.dn-undated';
+const SKIP='.todo-quick,.tools,.calgrid,.cg-empty,.todo-empty,.anchor,.ed-secbtn,.ed-mark,button,script,style,.folders,.proj-top,.proj-meter,.proj-title,.dn-legend,.dn-add,.dn-hint,.dn-listhead,.dn-list,.dn-undated';
 const list=(ul,depth,ordered)=>{const pad='  '.repeat(depth);let o='',i=0;[...ul.children].forEach(li=>{if(li.tagName!=='LI')return;i++;const box=li.querySelector(':scope > label > input[type=checkbox]');
   const lab=li.querySelector(':scope > label > span');let txt=box?inl(lab||li).trim():'';
   if(!box){const c=li.cloneNode(true);c.querySelectorAll('ul,ol').forEach(x=>x.remove());txt=inl(c).trim()}
@@ -913,6 +913,36 @@ bReset.onclick=()=>{if(!confirm('Undo every edit made on this device, including 
 
 /* back to where the edit was */
 const g=sessionStorage.getItem('omni-goto');if(g!==null){sessionStorage.removeItem('omni-goto');if(g)addEventListener('load',()=>{const el=document.getElementById(g);if(el&&!el.classList.contains('proj'))el.scrollIntoView({block:'start'})})}
+})();
+</script>
+<script>(()=>{
+/* Quick add: type a to-do at the top of To Do, no Edit mode needed. Items save on this device
+   (localStorage 'omni-todo-mine-v1'), tick like every other task and move to Completed when ticked.
+   Runs right after editor.js and before the tick script, so its boxes get ticks, the progress bar and Completed. */
+const K='omni-todo-mine-v1';
+const sec=document.getElementById('to-do');if(!sec)return;
+const h2=sec.querySelector('h2');if(!h2)return;
+let items=[];try{items=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+if(!Array.isArray(items))items=[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(items))}catch(e){alert('This device could not save the to-do: '+e.message)}};
+const uid=()=>'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const box=document.createElement('div');box.className='todo-quick';
+box.innerHTML='<style>.todo-quick{margin:8px 0 18px}.todo-quick form{display:flex;gap:8px}.todo-quick input[type=text]{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line,#888);background:transparent;color:inherit;border-radius:8px}.todo-quick button{font:inherit;font-size:14px;padding:10px 14px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;cursor:pointer}.todo-quick h3{margin:14px 0 6px}.todo-quick ul.check li{display:flex;align-items:center;gap:6px}.todo-quick ul.check li label{flex:1}.todo-quick ul.check li[hidden]{display:none}.todo-quick li button{padding:4px 9px;font-size:13px;opacity:.7}</style>'
+ +'<form><input type="text" placeholder="Add a to-do" aria-label="New to-do" maxlength="300" autocomplete="off"><button type="submit">Add</button></form><h3 class="tq-h">My to-dos</h3><ul class="check tq-list"></ul>';
+const ul=box.querySelector('ul'),hd=box.querySelector('.tq-h');
+const addLi=it=>{const li=document.createElement('li');li.dataset.q=it.id;
+ const lab=document.createElement('label'),inp=document.createElement('input'),sp=document.createElement('span');
+ inp.type='checkbox';inp.dataset.id=it.id;sp.textContent=it.text;lab.append(inp,sp);
+ const ed=document.createElement('button');ed.type='button';ed.textContent='Edit';ed.setAttribute('aria-label','Edit to-do');
+ const rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.setAttribute('aria-label','Remove to-do');
+ ed.onclick=()=>{const t=prompt('Change this to-do',it.text);if(t==null)return;const v=t.trim();if(!v)return;it.text=v;sp.textContent=v;save()};
+ rm.onclick=()=>{if(!confirm('Remove this to-do?'))return;items=items.filter(x=>x.id!==it.id);save();location.reload()};
+ li.append(lab,ed,rm);ul.append(li)};
+const sync=()=>{hd.hidden=!items.length;ul.hidden=!items.length};
+items.forEach(addLi);sync();
+box.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target.querySelector('input');const v=f.value.trim();if(!v)return;
+ const it={id:uid(),text:v,added:new Date().toISOString()};items.push(it);save();addLi(it);sync();f.value='';sessionStorage.setItem('omni-goto','to-do');location.reload()};
+h2.after(box);
 })();
 </script>
 <script>
@@ -1102,6 +1132,6 @@ const sync=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(
 addEventListener('hashchange',sync);sync();
 })();
 </script>
-<script>window.OMNI_BUILD='9713a22424';(()=>{const V=window.OMNI_BUILD;let reg=null,busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{if(reg&&reg.waiting)reg.waiting.postMessage('skipWaiting');const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==V){const k='omni-reloaded-'+j.version;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text()).catch(()=>{});location.reload();return}}catch(e){}finally{busy=false}};if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check())})}else{addEventListener('load',check)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);})();</script>
+<script>window.OMNI_BUILD='9ce15032ac';(()=>{const V=window.OMNI_BUILD;let reg=null,busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{if(reg&&reg.waiting)reg.waiting.postMessage('skipWaiting');const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==V){const k='omni-reloaded-'+j.version;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text()).catch(()=>{});location.reload();return}}catch(e){}finally{busy=false}};if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check())})}else{addEventListener('load',check)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);})();</script>
 </body>
 </html>
