@@ -209,7 +209,7 @@ html.ed-open,html.ed-open body{overflow:hidden}
 <div class="wrap">
 <p class="kicker">Omni, project tracker</p>
 <h1>Omni Project Progress Tracker</h1>
-<p class="updated">Tracker saved Dec 2, 2026, 9:45pm</p>
+<p class="updated">Tracker saved Dec 5, 2026, 9:35pm</p>
 <p id="offline">Offline: showing the last copy saved on this phone</p>
 <div class="lede-box"><p class="lede">A running record of Kobe's local AI video-editing and approval-first posting pipeline, including decisions, development progress and unresolved questions.</p></div>
 <p class="notice"><b>Ticks save on this phone only.</b> A ticked To Do item moves to Completed, and Back to To Do there returns it. The times in Completed and anything you add there also save on this phone only. They don't change the tracker note or sync anywhere. When a step is really done, tell Sesame so it's logged in the tracker and shows up here after the next update.</p>
@@ -413,6 +413,7 @@ html.ed-open,html.ed-open body{overflow:hidden}
 <div class="folders">
 <a class="folder" href="#project-omni-editor" aria-label="Open the Omni Editor project, 51 percent estimated"><svg class="f-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg><span class="f-main"><b>Omni Editor</b><small>An editor that turns your own video or podcast audio into a finished, polished video by itself.</small><span class="f-meter" aria-hidden="true"><i style="width:51%"></i></span></span><span class="f-pct">51%<small>estimated</small></span></a>
 <a class="folder" href="#project-behind-the-veil-rose-tinted-glasses" aria-label="Open the Behind the veil: Rose-Tinted Glasses project"><svg class="f-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg><span class="f-main"><b>Behind the veil: Rose-Tinted Glasses</b><small>A 10-minute talking-head YouTube episode about the painting Rose-Tinted Glasses, filmed against the backdrop at your uncle&#x27;s house, with four short clips cut from it for Reels, TikTok and Shorts.</small></span></a>
+<a class="folder" href="#project-guides-and-pdfs" aria-label="Open the Guides and PDFs project"><svg class="f-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg><span class="f-main"><b>Guides and PDFs</b><small>Every PDF guide made for you in chat, kept in one place. Tap a link to open the PDF in a new window.</small></span></a>
 </div>
 <div class="proj" id="project-omni-editor">
 <div class="proj-top"><a class="proj-back" href="#projects">&#8249; All projects</a><span class="kicker">Project folder</span></div>
@@ -569,6 +570,24 @@ html.ed-open,html.ed-open body{overflow:hidden}
 <h4>Timeline</h4>
 <ul>
 <li><strong>December 2, 2026:</strong> Storyboard written and sent to you in chat. Added this project to Omni.</li>
+</ul>
+
+<div class="tools"><button type="button" class="tbtn reset">Clear ticks</button></div>
+</div>
+<div class="proj" id="project-guides-and-pdfs">
+<div class="proj-top"><a class="proj-back" href="#projects">&#8249; All projects</a><span class="kicker">Project folder</span></div>
+<h3 class="proj-title">Guides and PDFs</h3>
+
+
+<p>Every PDF guide made for you in chat, kept in one place. Tap a link to open the PDF in a new window.</p>
+<h4>Rose-Tinted Glasses (music)</h4>
+<ul>
+<li><a href="files/kobe-kang-banger-playbook.pdf" target="_blank" rel="noopener">Kobe Kang Banger Playbook</a> (22 pages, December 2, 2026): Logic Pro recording, mixing, mastering and release guide for the Rose-Tinted Glasses song, with diagrams and checklists.</li>
+<li><a href="files/kobe-kang-vocal-template-logic-pro.pdf" target="_blank" rel="noopener">Kobe Kang Vocal Template for Logic Pro</a> (November 25, 2026): the earlier vocal template guide.</li>
+</ul>
+<h4>Painting</h4>
+<ul>
+<li><a href="files/glossy-portrait-detail-in-oil-guide.pdf" target="_blank" rel="noopener">Glossy Portrait Detail in Oil: Step-by-Step Guide</a> (November 28, 2026).</li>
 </ul>
 <div class="tools"><button type="button" class="tbtn reset">Clear ticks</button></div>
 </div>
@@ -1181,6 +1200,6 @@ const sync=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(
 addEventListener('hashchange',sync);sync();
 })();
 </script>
-<script>window.OMNI_BUILD='3d973e34b3';(()=>{const V=window.OMNI_BUILD;let reg=null,busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{if(reg&&reg.waiting)reg.waiting.postMessage('skipWaiting');const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==V){const k='omni-reloaded-'+j.version;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text()).catch(()=>{});location.reload();return}}catch(e){}finally{busy=false}};if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check())})}else{addEventListener('load',check)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);})();</script>
+<script>window.OMNI_BUILD='ca80402f87';(()=>{const V=window.OMNI_BUILD;let reg=null,busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{if(reg&&reg.waiting)reg.waiting.postMessage('skipWaiting');const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==V){const k='omni-reloaded-'+j.version;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text()).catch(()=>{});location.reload();return}}catch(e){}finally{busy=false}};if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check())})}else{addEventListener('load',check)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);})();</script>
 </body>
 </html>
